@@ -103,7 +103,6 @@ final class UpgradesViewModel {
         return false
     }
 
-    /// 升级页头不重复批量按钮的数量；筛选、全部最新与检查失败仍有独立状态。
     var outdatedSubtitle: String {
         if shouldShowInitialLoadingIndicator {
             return String(localized: "Loading packages…", bundle: #bundle, comment: "Upgrades tab subtitle while fetching")

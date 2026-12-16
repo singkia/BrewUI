@@ -8,7 +8,6 @@ import BrewAccessibilityID
 import BrewUITestContract
 import XCTest
 
-/// 用完整的原生窗口验收六页；只有窄窗用例要求精确宽度。
 final class HeaderLayoutUITests: BrewUITestCase {
     private let freshWindow = [BrewUITestingEnvironmentKey.resetWindowState: "1"]
 
@@ -327,7 +326,6 @@ final class HeaderLayoutUITests: BrewUITestCase {
         XCTAssertEqual(summary.frame.midY, navigationItem.frame.midY, accuracy: 0.5, "Text boxes share their vertical centre, not their baseline")
         let contentTop = try contentSplitter(in: installed.app).frame.minY
         XCTAssertEqual(summary.frame.midY - contentTop, 20 + 28 / 2, accuracy: 0.5, "The standard first row starts 20pt below the content boundary")
-        // 原生 List 将整行文字合并为一个元素，直接比较行的前缘。
         let firstRow = installed.list.row("iterm2").waitToExist().element
         XCTAssertEqual(firstRow.frame.minX, summary.frame.minX, accuracy: 1)
         XCTAssertEqual(installed.root.element.frame.maxX - firstRow.frame.maxX, 20, accuracy: 1, "List content keeps the same trailing inset")
@@ -357,7 +355,6 @@ final class HeaderLayoutUITests: BrewUITestCase {
         let referenceOffset = max(1, Int(scale))
         var separator: ClosedRange<Int>?
         var separatorY = top
-        // 在同一列比较线的上下背景，避免把侧栏阴影当成分隔线。
         for y in max(top, referenceOffset) ..< min(bitmap.pixelsHigh - referenceOffset, top + Int(40 * scale)) {
             func hasLineContrast(at x: Int) throws -> Bool {
                 let line = try pixelComponents(bitmap, x: x, y: y)
@@ -378,7 +375,6 @@ final class HeaderLayoutUITests: BrewUITestCase {
         let actual = try XCTUnwrap(separator, "The section must retain its visible short separator")
         XCTAssertEqual(actual.lowerBound - left, Int(20 * scale), "\(heading): leading separator gutter must be 20pt")
         XCTAssertEqual(right - actual.upperBound - 1, Int(20 * scale), "\(heading): trailing separator gutter must be 20pt")
-        // 采两端未被选中底色覆盖的留白，确保分组底面和端点与正文融合。
         for x in [left + Int(3 * scale), right - Int(3 * scale)] {
             let surface = try pixelComponents(bitmap, x: x, y: separatorY + Int(3 * scale))
             for y in [top, separatorY] {
@@ -412,9 +408,7 @@ final class HeaderLayoutUITests: BrewUITestCase {
         let belowY = topY + Int(4 * scale)
         let reference = try pixelComponents(bitmap, x: referenceX, y: topY)
         let below = try pixelComponents(bitmap, x: referenceX, y: belowY)
-        // 区分实际渲染的明暗外观，不依赖分隔线的颜色或透明度。
         XCTAssertEqual(below.allSatisfy { $0 < 0.5 }, appearance == .dark, "Content must render in \(appearance.rawValue) appearance")
-        // 先证明采样位置确实有线，避免把两个相同的正文背景误判为通过。
         XCTAssertGreaterThan(zip(reference, below).map { abs($0 - $1) }.max() ?? 0, 4.0 / 255)
         for offset in 0 ..< max(1, Int(scale)) {
             let line = try pixelComponents(bitmap, x: referenceX, y: topY + offset)
@@ -435,7 +429,6 @@ final class HeaderLayoutUITests: BrewUITestCase {
         let scale = (CGFloat(bitmap.pixelsHigh) / size.height).rounded()
         let fullWidth = abs(CGFloat(bitmap.pixelsWide) - size.width * scale) <= 1
         let fullHeight = abs(CGFloat(bitmap.pixelsHigh) - size.height * scale) <= 1
-        // 若窗口被屏幕裁切，不把变短的截图宽度误用为坐标缩放比例。
         return try XCTUnwrap(
             fullWidth && fullHeight ? scale : nil,
             "Expected an unclipped window screenshot; got \(bitmap.pixelsWide) × \(bitmap.pixelsHigh) for \(size)",

@@ -83,7 +83,6 @@ final class DiscoverViewModel {
 
     // MARK: - Heading
 
-    /// 榜单已加载时，将统计口径放到标题右侧；其他状态保留原说明位置。
     var showsInlineAnalyticsSummary: Bool {
         !isSearching && trending.isLoaded
     }

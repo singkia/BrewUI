@@ -8,7 +8,6 @@ import BrewCore
 import BrewUIComponents
 import SwiftUI
 
-/// 升级页先呈现筛选范围和操作，再展示对应的终端命令。
 struct UpgradesHeaderView: View {
     let viewModel: UpgradesViewModel
 

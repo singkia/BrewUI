@@ -1,14 +1,12 @@
 import BrewAccessibilityID
 import SwiftUI
 
-/// 列表页共用的状态与操作布局。元数据独立成行时，主标题换行而操作保持首行。
 public struct PaneHeader<Summary: View, Actions: View, Metadata: View>: View {
     private let summary: Summary
     private let actions: Actions
     private let metadata: Metadata
     private let wrapsSummary: Bool
 
-    /// 元数据使用整行宽度，不参与主标题与操作的横向分配。
     public init(
         @ViewBuilder summary: () -> Summary,
         @ViewBuilder actions: () -> Actions,
@@ -50,7 +48,6 @@ public struct PaneHeader<Summary: View, Actions: View, Metadata: View>: View {
     private func inlineRow(stacksActions: Bool) -> some View {
         PaneHeaderInlineLayout(spacing: BrewSpacing.sm, actionHeight: BrewLayout.headerActionHeight, stacksActions: stacksActions) {
             summaryContent
-            // 加载与失败状态没有按钮，仍保留布局的操作槽。
             HStack(spacing: 0) { actions.environment(\.paneHeaderStacksActions, stacksActions) }.fixedSize()
             Text(verbatim: " ")
                 .font(.brewTitle2)
@@ -97,7 +94,6 @@ public struct PaneHeader<Summary: View, Actions: View, Metadata: View>: View {
 }
 
 public extension PaneHeader where Metadata == EmptyView {
-    /// 允许标题在操作区旁换行；其他调用方可保留原有的操作换行规则。
     init(wrapsSummary: Bool = false, @ViewBuilder summary: () -> Summary, @ViewBuilder actions: () -> Actions) {
         self.summary = summary()
         self.actions = actions()
@@ -112,7 +108,6 @@ public extension PaneHeader where Actions == EmptyView, Metadata == EmptyView {
     }
 }
 
-/// 操作区比一行更宽时纵向排布，不缩短按钮文案。
 public struct PaneHeaderActions<Content: View>: View {
     @Environment(\.paneHeaderStacksActions) private var stacksActions
     private let content: Content
@@ -150,7 +145,6 @@ private extension EnvironmentValues {
     @Entry var paneHeaderStacksActions = false
 }
 
-/// 优先为操作保留原生宽度，再让标题换行。仅在连一个标题字框都放不下时回退。
 private struct PaneHeaderInlineLayout: Layout {
     let spacing: CGFloat
     let actionHeight: CGFloat
@@ -199,11 +193,9 @@ private struct PaneHeaderInlineLayout: Layout {
         let lineHeight = subviews[2].sizeThatFits(.unspecified).height
         let gap = actions.width > 0 ? spacing : 0
         let minimumWidth = actions.width + gap + lineHeight
-        // 未指定宽度时报告最小可读宽度，让 ViewThatFits 按实际宽度尝试标题换行。
         let width = max(proposedWidth ?? minimumWidth, minimumWidth)
         let titleWidth = width - actions.width - gap
         let title = subviews[0].sizeThatFits(ProposedViewSize(width: titleWidth, height: nil))
-        // 纵排时对齐第一颗按钮，不对齐整组按钮的中点。
         let actionCentre = (stacksActions ? min(actionHeight, actions.height) : actions.height) / 2
         let centre = max(actionHeight / 2, lineHeight / 2, actionCentre)
         let actionTop = centre - actionCentre

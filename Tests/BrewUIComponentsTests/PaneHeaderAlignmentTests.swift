@@ -21,7 +21,6 @@ struct PaneHeaderAlignmentTests {
                 .brewPaneHeadingAnchor()
         } actions: {
             PaneHeaderActions {
-                // 瑞典语三位数升级操作的原生尺寸，窄栏不应压缩这些按钮。
                 Color.clear.frame(width: 159, height: 28).background(FrameProbe(reference: first))
                 Color.clear.frame(width: 111, height: 28).background(FrameProbe(reference: second))
             }
@@ -180,7 +179,6 @@ struct PaneHeaderAlignmentTests {
         let headingView = try #require(heading.view)
         let navigationFrame = navigationView.convert(navigationView.bounds, to: host)
         let headingFrame = headingView.convert(headingView.bounds, to: host)
-        // 原生视图按像素取整；奇偶高度的文字框最多相差半点。
         #expect(abs(navigationFrame.midY - headingFrame.midY) <= 0.5, "navigation \(navigationFrame), heading \(headingFrame)")
         if width == 700 {
             let actionView = try #require(action.view)

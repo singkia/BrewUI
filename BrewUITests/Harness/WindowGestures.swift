@@ -28,7 +28,6 @@ extension XCUIElement {
     @MainActor
     func resizeWindow(by delta: CGVector, fromLeftEdge: Bool = false) -> CGRect {
         let initial = frame
-        // 只改宽度时避开底部 Dock，确保窄窗也能拖回原宽。
         let widthOnly = delta.dy == 0
         let direction: CGFloat = fromLeftEdge ? -1 : 1
         let grip = coordinate(withNormalizedOffset: CGVector(dx: fromLeftEdge ? 0 : 1, dy: widthOnly ? 0.5 : 1))

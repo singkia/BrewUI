@@ -39,7 +39,6 @@ public struct LastUpdatedLabel: View {
     private let font: Font
     private let color: Color
 
-    /// 默认保留时间元数据样式；页面可复用现有字体和颜色 token。
     public init(
         lead: LocalizedStringResource,
         date: Date,

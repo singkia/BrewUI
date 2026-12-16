@@ -24,7 +24,6 @@ final class WindowFrameUITests: BrewUITestCase {
 
         first.quit()
 
-        // 重开应恢复窗口，而不是再次清除已保存的尺寸。
         first.launchEnvironment.removeValue(forKey: BrewUITestingEnvironmentKey.resetWindowState)
         first.launch()
         BrewApp.activate(first)

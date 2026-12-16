@@ -17,12 +17,10 @@ nonisolated enum PaneFirstRowTarget {
 }
 
 public extension View {
-    /// 标记页头主标题的文字框中心；副标题和时间戳不参与首行对齐。
     func brewPaneHeadingAnchor() -> some View {
         alignmentGuide(.brewPaneHeadingCentre) { $0[VerticalAlignment.center] }
     }
 
-    /// 随正文首行一起下移侧栏，保留导航项内部留白。
     func brewSidebarFirstRowInset() -> some View {
         brewPaneFirstRowInset(anchor: .center, target: .sidebar)
     }
@@ -79,7 +77,6 @@ private struct PaneFirstRowInsetLayout: Layout {
         let centre = navigationTextInset + textHeight / 2
         let headingHeight = heading.sizeThatFits(.unspecified).height
         let rowHeight = max(actionHeight, headingHeight)
-        // 以中栏首行的标准操作槽为尺，只平移既有对齐结果。
         let offset = contentInset + rowHeight / 2 - centre
         switch target {
         case .sidebar:

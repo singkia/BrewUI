@@ -2,7 +2,6 @@ import AppKit
 import SwiftUI
 
 public extension View {
-    /// 分组标题与短分隔线使用正文边距，保留原生吸顶。
     func brewPlainListSectionHeader() -> some View {
         padding(.horizontal, BrewLayout.paneContentInset - BrewSpacing.lg)
             .background(PlainPinnedHeaderStyle())
@@ -23,8 +22,6 @@ private struct PlainPinnedHeaderStyle: NSViewRepresentable {
     }
 }
 
-/// 以原生行的实际位置判断吸顶，避免把已改写的绘制标记当成状态源。
-/// 仅调整分组绘制；列表继续拥有吸顶、滚动和选择。
 private final class PinnedHeaderAppearanceView: NSView {
     private let pinnedBackdrop = SectionBackdrop(frame: .zero)
     private let leadingEnd = SectionBackdrop(frame: .zero)
@@ -81,7 +78,6 @@ private final class PinnedHeaderAppearanceView: NSView {
                     clip = scroll.contentView
                     floatingObservation = candidate.observe(\.isFloating, options: [.new]) { [weak self] _, change in
                         guard change.newValue == true else { return }
-                        // AppKit 在主线程同步修改行状态，KVO 沿用同一线程。
                         // swiftlint:disable:next assume_isolated
                         MainActor.assumeIsolated { self?.applyAppearance() }
                     }
@@ -102,8 +98,6 @@ private final class PinnedHeaderAppearanceView: NSView {
 
     private func owningTable(for candidate: NSTableRowView) -> NSTableView? {
         if let table, owns(candidate, in: table) { return table }
-        // 吸顶行由 AppKit 移至列表旁的浮动容器，不能依赖父视图就是表格。
-        // 按公开的行身份验证归属，不匹配 SwiftUI 私有视图名称。
         var ancestor = candidate.superview
         while let current = ancestor {
             if let owner = findTable(in: current, owning: candidate) { return owner }
@@ -128,7 +122,6 @@ private final class PinnedHeaderAppearanceView: NSView {
 
     @objc private func clipBoundsDidChange(_: Notification) {
         attachToRow()
-        // 滚动通知发生后，等原生列表完成分组行换位再复核一次。
         scheduleUpdate()
     }
 
@@ -163,13 +156,11 @@ private final class PinnedHeaderAppearanceView: NSView {
             pinnedBackdrop.removeFromSuperview()
             return
         }
-        // 浮动绘制包含遮挡背景。去掉它时，保留不透明背景防止内容透字。
         pinnedBackdrop.place(in: row, frame: row.bounds, autoresizing: [.width, .height], position: .below)
         if row.isFloating { row.isFloating = false }
     }
 
     private func updateSeparatorEnds(in row: NSTableRowView) {
-        // 原生分组线不读取行分隔线的对齐指南。只遮去超出正文边距的线端。
         let inset = BrewLayout.paneContentInset
         let thickness: CGFloat = 1
         let y = row.isFlipped ? row.bounds.maxY - thickness : row.bounds.minY
@@ -200,7 +191,6 @@ private final class PinnedHeaderAppearanceView: NSView {
     }
 }
 
-/// NSBox 的窗口背景支持系统桌面染色；直接填充 CGColor 会丢失染色。
 private final class SectionBackdrop: NSBox {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
